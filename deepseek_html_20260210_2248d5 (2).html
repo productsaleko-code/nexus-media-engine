@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAUU Engine - Media Adaptive Neural User Utility</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-blue: #00e5ff;
+            --neon-pink: #ff4fd8;
+            --neon-green: #00ff9d;
+            --neon-yellow: #ffeb3b;
+            --dark-bg: #0b0c10;
+            --medium-bg: #1a1c23;
+            --light-bg: #2a2d35;
+            --grid-color: rgba(0, 229, 255, 0.1);
+            --glow-blue: 0 0 20px rgba(0, 229, 255, 0.7);
+            --glow-pink: 0 0 20px rgba(255, 79, 216, 0.7);
+            --glow-green: 0 0 20px rgba(0, 255, 157, 0.7);
+            --scanline: rgba(0, 229, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background-color: var(--dark-bg);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Background grid and effects */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                transparent 50%,
+                var(--scanline) 51%
+            );
+            background-size: 100% 4px;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.3;
+            animation: scanlines 10s linear infinite;
+        }
+
+        @keyframes scanlines {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(4px); }
+        }
+
+        /* Pulsing dots animation */
+        .pulsing-dots {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .pulsing-dot {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background-color: var(--neon-blue);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--neon-blue);
+            animation: pulse 3s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+            100% { opacity: 0.2; transform: scale(0.8); }
+        }
+
+        /* Departure Board Styles */
+        .departure-board-container {
+            width: 100%;
+            background: rgba(11, 12, 16, 0.8);
+            border: 1px solid var(--neon-blue);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--glow-blue);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .departure-board-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(0, 229, 255, 0.2),
+                transparent
+            );
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .departure-board {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            font-family: 'Orbitron', monospace;
+            font-size: 28px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .letter {
+            display: inline-block;
+            color: #fff;
+            text-shadow: 0 0 10px currentColor;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .letter::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: currentColor;
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .letter:hover {
+            transform: translateY(-5px);
+            color: var(--neon-blue);
+        }
+
+        .letter:hover::after {
+            transform: scaleX(1);
+        }
+
+        .letter-W { color: var(--neon-blue); animation: flicker 2s infinite alternate; }
+        .letter-E { color: var(--neon-pink); animation: flicker 2.2s infinite alternate; }
+        .letter-L { color: var(--neon-green); animation: flicker 2.4s infinite alternate; }
+        .letter-C { color: var(--neon-yellow); animation: flicker 2.6s infinite alternate; }
+        .letter-O { color: var(--neon-blue); animation: flicker 2.8s infinite alternate; }
+        .letter-M { color: var(--neon-pink); animation: flicker 3s infinite alternate; }
+        .letter-T { color: var(--neon-green); animation: flicker 3.2s infinite alternate; }
+        .letter-blank { width: 20px; }
+        .letter-🧩 { font-size: 32px; animation: spin 4s linear infinite; }
+
+        @keyframes flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                opacity: 1;
+                text-shadow: 0 0 10px currentColor;
+            }
+            20%, 24%, 55% {
+                opacity: 0.2;
+                text-shadow: none;
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--neon-blue);
+            box-shadow: 0 5px 15px rgba(0, 229, 255, 0.2);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .mauu-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-pink));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--dark-bg);
+            box-shadow: var(--glow-blue), var(--glow-pink);
+            animation: logoGlow 3s infinite alternate;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mauu-logo::before {
+            content: '';
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background: conic-gradient(
+                transparent, 
+                var(--neon-blue), 
+                transparent 30%
+            );
+            animation: rotate 4s linear infinite;
+        }
+
+        .mauu-logo span {
+            position: relative;
+            z-index: 1;
+            background: var(--dark-bg);
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes logoGlow {
+            0% { box-shadow: 0 0 20px var(--neon-blue), 0 0 40px var(--neon-blue); }
+            50% { box-shadow: 0 0 30px var(--neon-pink), 0 0 60px var(--neon-pink); }
+            100% { box-shadow: 0 0 20px var(--neon-blue), 0 0 40px var(--neon-blue); }
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .logo-text h1 {
+            font-size: 36px;
+            background: linear-gradient(to right, var(--neon-blue), var(--neon-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+        }
+
+        .logo-text p {
+            font-size: 14px;
+            color: #aaa;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .status-indicators {
+            display: flex;
+            gap: 20px;
+        }
+
+        .status {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .status-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            margin-bottom: 5px;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .status.ai-online .status-dot {
+            background-color: var(--neon-green);
+            animation: pulse 2s infinite;
+        }
+
+        .status.engine-active .status-dot {
+            background-color: var(--neon-blue);
+            animation: pulse 1.5s infinite;
+        }
+
+        .status.inference-ready .status-dot {
+            background-color: var(--neon-pink);
+            animation: pulse 2.5s infinite;
+        }
+
+        .status-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #aaa;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* Video Player Section */
+        .video-section {
+            background: rgba(26, 28, 35, 0.8);
+            border: 1px solid var(--neon-blue);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--glow-blue);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .video-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(0, 229, 255, 0.05) 50%,
+                transparent 70%
+            );
+            animation: shimmer 8s infinite linear;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 2px solid var(--neon-blue);
+        }
+
+        .video-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(45deg, #0a0a0f, #151520);
+        }
+
+        .video-placeholder i {
+            font-size: 80px;
+            color: var(--neon-blue);
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .video-placeholder p {
+            font-size: 18px;
+            color: #aaa;
+            text-align: center;
+        }
+
+        .video-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0, 229, 255, 0.2);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: var(--neon-blue);
+            color: var(--dark-bg);
+            box-shadow: var(--glow-blue);
+            transform: scale(1.1);
+        }
+
+        .progress-container {
+            flex-grow: 1;
+            margin: 0 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            width: 30%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-pink));
+            border-radius: 3px;
+            position: relative;
+            animation: progressPulse 3s infinite alternate;
+        }
+
+        @keyframes progressPulse {
+            0% { box-shadow: 0 0 5px var(--neon-blue); }
+            100% { box-shadow: 0 0 15px var(--neon-pink); }
+        }
+
+        /* AI Inference Panel */
+        .inference-panel {
+            background: rgba(26, 28, 35, 0.8);
+            border: 1px solid var(--neon-pink);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--glow-pink);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--neon-pink);
+        }
+
+        .panel-header i {
+            font-size: 24px;
+            color: var(--neon-pink);
+            margin-right: 10px;
+            animation: spin 4s linear infinite;
+        }
+
+        .panel-header h3 {
+            font-size: 20px;
+            color: var(--neon-pink);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .inference-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .metric {
+            background: rgba(255, 79, 216, 0.1);
+            border: 1px solid var(--neon-pink);
+            border-radius: 8px;
+            padding: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .metric:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--glow-pink);
+        }
+
+        .metric-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #aaa;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-pink);
+            font-weight: 700;
+        }
+
+        .metric-value span {
+            font-size: 12px;
+            color: #aaa;
+            margin-left: 5px;
+        }
+
+        .inference-graph {
+            height: 150px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .graph-line {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-pink), transparent);
+            animation: graphMove 8s infinite linear;
+        }
+
+        @keyframes graphMove {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Control Panels Section */
+        .control-panels {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .control-panel {
+            background: rgba(26, 28, 35, 0.8);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .control-panel:hover {
+            transform: translateY(-10px);
+        }
+
+        .control-panel.quality {
+            border: 1px solid var(--neon-blue);
+            box-shadow: var(--glow-blue);
+        }
+
+        .control-panel.audio {
+            border: 1px solid var(--neon-green);
+            box-shadow: var(--glow-green);
+        }
+
+        .control-panel.overlays {
+            border: 1px solid var(--neon-yellow);
+            box-shadow: 0 0 20px rgba(255, 235, 59, 0.7);
+        }
+
+        .control-panel-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .control-panel-header i {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        .quality .control-panel-header i { color: var(--neon-blue); }
+        .audio .control-panel-header i { color: var(--neon-green); }
+        .overlays .control-panel-header i { color: var(--neon-yellow); }
+
+        .control-panel-header h3 {
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .quality .control-panel-header h3 { color: var(--neon-blue); }
+        .audio .control-panel-header h3 { color: var(--neon-green); }
+        .overlays .control-panel-header h3 { color: var(--neon-yellow); }
+
+        .control-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .option-label {
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .option-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .quality .option-value { color: var(--neon-blue); }
+        .audio .option-value { color: var(--neon-green); }
+        .overlays .option-value { color: var(--neon-yellow); }
+
+        .slider-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-top: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slider-fill {
+            height: 100%;
+            border-radius: 3px;
+            position: relative;
+        }
+
+        .quality .slider-fill {
+            background: linear-gradient(90deg, var(--neon-blue), #00b8d4);
+            width: 80%;
+        }
+
+        .audio .slider-fill {
+            background: linear-gradient(90deg, var(--neon-green), #00cc88);
+            width: 65%;
+        }
+
+        .overlays .slider-fill {
+            background: linear-gradient(90deg, var(--neon-yellow), #ffcc00);
+            width: 45%;
+        }
+
+        .slider-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: sliderShine 2s infinite linear;
+        }
+
+        @keyframes sliderShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Neural Network Visualization */
+        .neural-viz {
+            background: rgba(26, 28, 35, 0.8);
+            border: 1px solid var(--neon-blue);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 40px;
+            box-shadow: var(--glow-blue);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neural-viz h3 {
+            font-size: 20px;
+            color: var(--neon-blue);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+        }
+
+        .neural-viz h3 i {
+            margin-right: 10px;
+            animation: spin 4s linear infinite;
+        }
+
+        .neural-canvas {
+            width: 100%;
+            height: 200px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neuron {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--neon-pink);
+            box-shadow: 0 0 10px var(--neon-pink);
+            animation: neuronPulse 2s infinite alternate;
+        }
+
+        .connection {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, var(--neon-blue), transparent);
+            transform-origin: 0 0;
+            animation: connectionFlow 3s infinite linear;
+        }
+
+        @keyframes neuronPulse {
+            0% { transform: scale(1); opacity: 0.7; }
+            100% { transform: scale(1.3); opacity: 1; }
+        }
+
+        @keyframes connectionFlow {
+            0% { background: linear-gradient(90deg, var(--neon-blue), transparent); }
+            50% { background: linear-gradient(90deg, var(--neon-pink), transparent); }
+            100% { background: linear-gradient(90deg, var(--neon-blue), transparent); }
+        }
+
+        /* Footer */
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-top: 1px solid var(--neon-blue);
+            margin-top: 40px;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-link {
+            color: #aaa;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--neon-blue);
+        }
+
+        .copyright {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .copyright i {
+            color: var(--neon-pink);
+            animation: spin 8s linear infinite;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .control-panels {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .control-panels .control-panel:last-child {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .control-panels {
+                grid-template-columns: 1fr;
+            }
+            
+            .control-panels .control-panel:last-child {
+                grid-column: span 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .status-indicators {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .departure-board {
+                font-size: 20px;
+                gap: 5px;
+            }
+            
+            .video-container {
+                height: 300px;
+            }
+        }
+
+        /* Terminal Effect */
+        .terminal-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(0, 229, 255, 0.03) 0px,
+                    rgba(0, 229, 255, 0.03) 1px,
+                    transparent 1px,
+                    transparent 2px
+                );
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="grid-bg"></div>
+    <div class="scanlines"></div>
+    <div class="terminal-effect"></div>
+    
+    <div class="pulsing-dots" id="pulsingDots"></div>
+    
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-container">
+                <div class="mauu-logo">
+                    <span>M</span>
+                </div>
+                <div class="logo-text">
+                    <h1>MAUU Engine</h1>
+                    <p>Media Adaptive Neural User Utility</p>
+                </div>
+            </div>
+            
+            <div class="status-indicators">
+                <div class="status ai-online">
+                    <div class="status-dot"></div>
+                    <div class="status-label">AI Online</div>
+                </div>
+                <div class="status engine-active">
+                    <div class="status-dot"></div>
+                    <div class="status-label">Engine Active</div>
+                </div>
+                <div class="status inference-ready">
+                    <div class="status-dot"></div>
+                    <div class="status-label">Inference Ready</div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Departure Board -->
+        <div class="departure-board-container">
+            <div class="departure-board">
+                <span class="letter letter-W">W</span>
+                <span class="letter letter-E">E</span>
+                <span class="letter letter-L">L</span>
+                <span class="letter letter-C">C</span>
+                <span class="letter letter-O">O</span>
+                <span class="letter letter-M">M</span>
+                <span class="letter letter-E">E</span>
+                <span class="letter letter-blank"></span>
+                <span class="letter letter-T">T</span>
+                <span class="letter letter-O">O</span>
+                <span class="letter letter-blank"></span>
+                <span class="letter letter-M">M</span>
+                <span class="letter letter-O">O</span>
+                <span class="letter letter-S">S</span>
+                <span class="letter letter-A">A</span>
+                <span class="letter letter-I">I</span>
+                <span class="letter letter-C">C</span>
+                <span class="letter letter-blank"></span>
+                <span class="letter letter-N">N</span>
+                <span class="letter letter-E">E</span>
+                <span class="letter letter-T">T</span>
+                <span class="letter letter-blank"></span>
+                <span class="letter letter-S">S</span>
+                <span class="letter letter-H">H</span>
+                <span class="letter letter-A">A</span>
+                <span class="letter letter-P">P</span>
+                <span class="letter letter-I">I</span>
+                <span class="letter letter-N">N</span>
+                <span class="letter letter-G">G</span>
+                <span class="letter letter-blank"></span>
+                <span class="letter letter-T">T</span>
+                <span class="letter letter-O">O</span>
+                <span class="letter letter-M">M</span>
+                <span class="letter letter-O">O</span>
+                <span class="letter letter-R">R</span>
+                <span class="letter letter-R">R</span>
+                <span class="letter letter-O">O</span>
+                <span class="letter letter-W">W</span>
+                <span class="letter letter-blank"></span>
+                <span class="letter letter-T">T</span>
+                <span class="letter letter-O">O</span>
+                <span class="letter letter-D">D</span>
+                <span class="letter letter-A">A</span>
+                <span class="letter letter-Y">Y</span>
+                <span class="letter letter-blank"></span>
+                <span class="letter letter-🧩">🧩</span>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Video Section -->
+            <section class="video-section">
+                <h2><i class="fas fa-video"></i> Adaptive Video Playback</h2>
+                <div class="video-container">
+                    <div class="video-placeholder">
+                        <i class="fas fa-play-circle"></i>
+                        <p>MAUU Engine Personalization Active</p>
+                        <p>AI is analyzing scene composition in real-time</p>
+                    </div>
+                </div>
+                
+                <div class="video-controls">
+                    <div class="control-buttons">
+                        <div class="control-btn">
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <div class="control-btn">
+                            <i class="fas fa-pause"></i>
+                        </div>
+                        <div class="control-btn">
+                            <i class="fas fa-step-forward"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="control-buttons">
+                        <div class="control-btn">
+                            <i class="fas fa-volume-up"></i>
+                        </div>
+                        <div class="control-btn">
+                            <i class="fas fa-expand"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- AI Inference Panel -->
+            <section class="inference-panel">
+                <div class="panel-header">
+                    <i class="fas fa-brain"></i>
+                    <h3>AI Inference Metrics</h3>
+                </div>
+                
+                <div class="inference-metrics">
+                    <div class="metric">
+                        <div class="metric-label">Scene Weight</div>
+                        <div class="metric-value">0.87<span>/1.0</span></div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Emotion Score</div>
+                        <div class="metric-value">0.92<span>/1.0</span></div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Motion Intensity</div>
+                        <div class="metric-value">0.64<span>/1.0</span></div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">AI Confidence</div>
+                        <div class="metric-value">94<span>%</span></div>
+                    </div>
+                </div>
+                
+                <div class="inference-graph">
+                    <div class="graph-line"></div>
+                </div>
+            </section>
+        </div>
+        
+        <!-- Control Panels -->
+        <div class="control-panels">
+            <!-- Quality Control -->
+            <div class="control-panel quality">
+                <div class="control-panel-header">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <h3>Adaptive Quality</h3>
+                </div>
+                
+                <div class="control-options">
+                    <div class="option">
+                        <div class="option-label">Current Quality</div>
+                        <div class="option-value">1080p</div>
+                    </div>
+                    <div class="option">
+                        <div class="option-label">AI Recommended</div>
+                        <div class="option-value">4K</div>
+                    </div>
+                    <div class="option">
+                        <div class="option-label">Buffer Health</div>
+                        <div class="option-value">98%</div>
+                    </div>
+                    
+                    <div class="slider-container">
+                        <div class="slider-fill"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Audio Control -->
+            <div class="control-panel audio">
+                <div class="control-panel-header">
+                    <i class="fas fa-volume-up"></i>
+                    <h3>Audio Personalization</h3>
+                </div>
+                
+                <div class="control-options">
+                    <div class="option">
+                        <div class="option-label">Dialogue Boost</div>
+                        <div class="option-value">+15%</div>
+                    </div>
+                    <div class="option">
+                        <div class="option-label">Emotion Emphasis</div>
+                        <div class="option-value">High</div>
+                    </div>
+                    <div class="option">
+                        <div class="option-label">Background Reduction</div>
+                        <div class="option-value">30%</div>
+                    </div>
+                    
+                    <div class="slider-container">
+                        <div class="slider-fill"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Overlays Control -->
+            <div class="control-panel overlays">
+                <div class="control-panel-header">
+                    <i class="fas fa-layer-group"></i>
+                    <h3>Dynamic Overlays</h3>
+                </div>
+                
+                <div class="control-options">
+                    <div class="option">
+                        <div class="option-label">Scene Context</div>
+                        <div class="option-value">Enabled</div>
+                    </div>
+                    <div class="option">
+                        <div class="option-label">Emotion Cues</div>
+                        <div class="option-value">Active</div>
+                    </div>
+                    <div class="option">
+                        <div class="option-label">AI Insights</div>
+                        <div class="option-value">Every 30s</div>
+                    </div>
+                    
+                    <div class="slider-container">
+                        <div class="slider-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Neural Network Visualization -->
+        <section class="neural-viz">
+            <h3><i class="fas fa-project-diagram"></i> Neural Network Activity</h3>
+            <div class="neural-canvas" id="neuralCanvas"></div>
+        </section>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="copyright">
+                <i class="fas fa-copyright"></i>
+                <span>2024 MAUU Engine | Media Adaptive Neural User Utility</span>
+            </div>
+            
+            <div class="footer-links">
+                <a href="#" class="footer-link">Documentation</a>
+                <a href="#" class="footer-link">API</a>
+                <a href="#" class="footer-link">GitHub</a>
+                <a href="#" class="footer-link">Contact</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Create pulsing dots in background
+        function createPulsingDots() {
+            const container = document.getElementById('pulsingDots');
+            const colors = ['#00e5ff', '#ff4fd8', '#00ff9d', '#ffeb3b'];
+            
+            for (let i = 0; i < 40; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'pulsing-dot';
+                
+                // Random position
+                dot.style.left = `${Math.random() * 100}%`;
+                dot.style.top = `${Math.random() * 100}%`;
+                
+                // Random color
+                dot.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                dot.style.boxShadow = `0 0 10px ${dot.style.backgroundColor}`;
+                
+                // Random size and animation delay
+                const size = 2 + Math.random() * 6;
+                dot.style.width = `${size}px`;
+                dot.style.height = `${size}px`;
+                dot.style.animationDelay = `${Math.random() * 3}s`;
+                
+                container.appendChild(dot);
+            }
+        }
+        
+        // Create neural network visualization
+        function createNeuralNetwork() {
+            const canvas = document.getElementById('neuralCanvas');
+            const neurons = 15;
+            const connections = 30;
+            
+            // Create neurons
+            for (let i = 0; i < neurons; i++) {
+                const neuron = document.createElement('div');
+                neuron.className = 'neuron';
+                
+                // Random position
+                const left = 10 + Math.random() * 80;
+                const top = 10 + Math.random() * 80;
+                neuron.style.left = `${left}%`;
+                neuron.style.top = `${top}%`;
+                
+                // Random animation delay
+                neuron.style.animationDelay = `${Math.random() * 2}s`;
+                
+                canvas.appendChild(neuron);
+            }
+            
+            // Create connections
+            for (let i = 0; i < connections; i++) {
+                const connection = document.createElement('div');
+                connection.className = 'connection';
+                
+                // Random position and angle
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                const length = 20 + Math.random() * 60;
+                const angle = Math.random() * 360;
+                
+                connection.style.left = `${left}%`;
+                connection.style.top = `${top}%`;
+                connection.style.width = `${length}px`;
+                connection.style.transform = `rotate(${angle}deg)`;
+                
+                // Random animation delay
+                connection.style.animationDelay = `${Math.random() * 3}s`;
+                
+                canvas.appendChild(connection);
+            }
+        }
+        
+        // Animate departure board letters on hover
+        function animateDepartureBoard() {
+            const letters = document.querySelectorAll('.letter');
+            
+            letters.forEach(letter => {
+                letter.addEventListener('mouseenter', () => {
+                    // Add a burst effect
+                    letter.style.transform = 'translateY(-10px) scale(1.2)';
+                    letter.style.transition = 'all 0.2s ease';
+                    
+                    // Reset after animation
+                    setTimeout(() => {
+                        letter.style.transform = 'translateY(-5px) scale(1)';
+                    }, 200);
+                });
+                
+                letter.addEventListener('mouseleave', () => {
+                    letter.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        }
+        
+        // Simulate changing metrics
+        function simulateMetrics() {
+            const metrics = document.querySelectorAll('.metric-value');
+            
+            setInterval(() => {
+                metrics.forEach(metric => {
+                    const valueElement = metric.querySelector('span') ? 
+                        metric.firstChild : metric;
+                    
+                    if (valueElement.textContent.includes('.')) {
+                        // For decimal values
+                        const current = parseFloat(valueElement.textContent);
+                        const change = (Math.random() - 0.5) * 0.05;
+                        const newValue = Math.max(0.1, Math.min(0.99, current + change));
+                        valueElement.textContent = newValue.toFixed(2);
+                    } else if (valueElement.textContent.includes('%')) {
+                        // For percentage values
+                        const current = parseInt(valueElement.textContent);
+                        const change = Math.floor((Math.random() - 0.5) * 5);
+                        const newValue = Math.max(85, Math.min(99, current + change));
+                        valueElement.textContent = newValue;
+                    }
+                });
+            }, 3000);
+        }
+        
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            createPulsingDots();
+            createNeuralNetwork();
+            animateDepartureBoard();
+            simulateMetrics();
+            
+            // Add interactive control buttons
+            const controlButtons = document.querySelectorAll('.control-btn');
+            controlButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Add click effect
+                    this.style.transform = 'scale(0.9)';
+                    this.style.boxShadow = '0 0 20px currentColor';
+                    
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1.1)';
+                        this.style.boxShadow = '0 0 30px currentColor';
+                    }, 100);
+                    
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 200);
+                });
+            });
+            
+            // Add glow effect to panels on hover
+            const panels = document.querySelectorAll('.control-panel, .video-section, .inference-panel, .neural-viz');
+            panels.forEach(panel => {
+                panel.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                
+                panel.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Animate progress bar
+            const progressFill = document.querySelector('.progress-fill');
+            let progress = 30;
+            let increasing = true;
+            
+            setInterval(() => {
+                if (increasing) {
+                    progress += 0.5;
+                    if (progress >= 95) increasing = false;
+                } else {
+                    progress -= 0.5;
+                    if (progress <= 5) increasing = true;
+                }
+                
+                progressFill.style.width = `${progress}%`;
+            }, 100);
+            
+            // Add terminal typing effect to footer
+            const copyrightText = document.querySelector('.copyright span');
+            const originalText = copyrightText.textContent;
+            copyrightText.textContent = '';
+            let i = 0;
+            
+            function typeWriter() {
+                if (i < originalText.length) {
+                    copyrightText.textContent += originalText.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, 50);
+                }
+            }
+            
+            // Start typing after a delay
+            setTimeout(typeWriter, 1000);
+        });
+        
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Space bar toggles play/pause
+            if (e.code === 'Space') {
+                e.preventDefault();
+                const playBtn = document.querySelector('.fa-play').parentElement;
+                const pauseBtn = document.querySelector('.fa-pause').parentElement;
+                
+                if (playBtn.style.display !== 'none') {
+                    playBtn.click();
+                } else {
+                    pauseBtn.click();
+                }
+            }
+            
+            // M toggles mute
+            if (e.code === 'KeyM') {
+                const volumeBtn = document.querySelector('.fa-volume-up').parentElement;
+                volumeBtn.click();
+            }
+            
+            // F toggles fullscreen
+            if (e.code === 'KeyF') {
+                const expandBtn = document.querySelector('.fa-expand').parentElement;
+                expandBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>

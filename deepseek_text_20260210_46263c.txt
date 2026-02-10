@@ -1,0 +1,29 @@
+mauu-engine/
+├── public/
+│   └── mauu-logo.svg
+├── src/
+│   ├── components/
+│   │   ├── MauuPlayer.tsx
+│   │   ├── ControlPanel.tsx
+│   │   ├── InferenceVisualizer.tsx
+│   │   └── PreferenceEditor.tsx
+│   ├── hooks/
+│   │   └── useMauuEngine.ts
+│   ├── adapters/
+│   │   ├── CloudstacksAdapter.ts
+│   │   ├── YouTubeAdapter.ts
+│   │   └── VimeoAdapter.ts
+│   ├── engine/
+│   │   ├── MauuEngine.ts
+│   │   └── types.ts
+│   ├── styles/
+│   │   └── mauu.css
+│   ├── utils/
+│   │   ├── ffmpeg.ts
+│   │   └── inference.ts
+│   └── App.tsx
+├── docs/
+│   ├── ffmpeg-pipeline.md
+│   └── architecture.md
+├── README.md
+└── package.json

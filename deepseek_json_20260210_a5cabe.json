@@ -1,0 +1,11 @@
+{
+  "sceneWeights": [0.1, 0.3, 0.8, ...],
+  "emotionCurve": [0.2, 0.5, 0.9, ...],
+  "motionCurve": [0.1, 0.4, 0.7, ...],
+  "recommendedAudioBoost": 0.15,
+  "recommendedSubtitleLang": "en",
+  "overlayCues": [
+    {"time": 15, "text": "Key moment", "type": "emphasis"},
+    {"time": 45, "text": "Character introduction", "type": "info"}
+  ]
+}

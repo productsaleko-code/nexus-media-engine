@@ -1,0 +1,16 @@
+{
+  "Settings": {
+    "OutputGroups": [
+      {
+        "Name": "Apple HLS",
+        "OutputGroupSettings": {
+          "Type": "HLS_GROUP_SETTINGS",
+          "HlsGroupSettings": {
+            "SegmentLength": 6,
+            "Destination": "s3://your-bucket/mauu-videos/"
+          }
+        }
+      }
+    ]
+  }
+}

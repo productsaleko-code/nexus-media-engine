@@ -1,0 +1,329 @@
+/* src/styles/mauu.css */
+:root {
+  --mauu-primary: #00E5FF;
+  --mauu-secondary: #FF4FD8;
+  --mauu-dark: #0B0C10;
+  --mauu-gray: #2A2D35;
+  --mauu-light: #FFFFFF;
+  --mauu-overlay: rgba(11, 12, 16, 0.9);
+}
+
+.mauu-app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: linear-gradient(135deg, var(--mauu-dark) 0%, #1A1C23 100%);
+  color: var(--mauu-light);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+}
+
+.mauu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background: var(--mauu-overlay);
+  border-bottom: 2px solid var(--mauu-primary);
+}
+
+.mauu-logo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.mauu-logo img {
+  height: 40px;
+  width: auto;
+}
+
+.mauu-logo h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  background: linear-gradient(90deg, var(--mauu-primary), var(--mauu-secondary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.mauu-user-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.mauu-user-info button {
+  background: var(--mauu-primary);
+  color: var(--mauu-dark);
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.3s;
+}
+
+.mauu-user-info button:hover {
+  background: #00B8D4;
+}
+
+.mauu-main {
+  display: flex;
+  flex: 1;
+  padding: 2rem;
+  gap: 2rem;
+  overflow: hidden;
+}
+
+.mauu-video-section {
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.video-selector select {
+  width: 100%;
+  padding: 0.5rem;
+  background: var(--mauu-gray);
+  color: var(--mauu-light);
+  border: 1px solid var(--mauu-primary);
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.mauu-player-container {
+  position: relative;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.mauu-error {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  right: 1rem;
+  background: rgba(255, 0, 0, 0.9);
+  color: white;
+  padding: 1rem;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mauu-error button {
+  align-self: flex-start;
+  background: white;
+  color: #FF0000;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.mauu-controls-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 300px;
+  max-width: 400px;
+}
+
+.control-tabs {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.control-tabs button {
+  flex: 1;
+  padding: 0.75rem;
+  background: var(--mauu-gray);
+  color: var(--mauu-light);
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.control-tabs button.active {
+  background: var(--mauu-dark);
+  border-bottom-color: var(--mauu-primary);
+  color: var(--mauu-primary);
+}
+
+.mauu-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background: var(--mauu-overlay);
+  border-top: 1px solid var(--mauu-gray);
+}
+
+.mauu-status span {
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: bold;
+}
+
+.status-loading {
+  background: #FFA726;
+  color: #333;
+}
+
+.status-active {
+  background: var(--mauu-primary);
+  color: var(--mauu-dark);
+}
+
+.status-inactive {
+  background: var(--mauu-gray);
+  color: var(--mauu-light);
+}
+
+.mauu-stats {
+  display: flex;
+  gap: 1rem;
+}
+
+.mauu-stats span {
+  padding: 0.25rem 0.75rem;
+  background: var(--mauu-gray);
+  border-radius: 4px;
+  font-size: 0.875rem;
+}
+
+/* Overlay styles */
+.mauu-overlay {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--mauu-overlay);
+  color: var(--mauu-light);
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--mauu-primary);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s;
+  z-index: 1000;
+}
+
+.mauu-overlay-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-10px);
+}
+
+.mauu-overlay-content {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mauu-emphasis-badge {
+  background: var(--mauu-secondary);
+  color: white;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+/* Inference visualizer */
+.inference-graph {
+  background: var(--mauu-dark);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-top: 1rem;
+}
+
+.graph-container {
+  height: 200px;
+  position: relative;
+  overflow: hidden;
+}
+
+.graph-line {
+  stroke: var(--mauu-primary);
+  stroke-width: 2;
+  fill: none;
+}
+
+.graph-point {
+  fill: var(--mauu-secondary);
+  stroke: var(--mauu-light);
+  stroke-width: 1;
+}
+
+.graph-time-marker {
+  stroke: var(--mauu-light);
+  stroke-width: 1;
+  stroke-dasharray: 3,3;
+}
+
+/* Responsive design */
+@media (max-width: 1024px) {
+  .mauu-main {
+    flex-direction: column;
+  }
+  
+  .mauu-controls-section {
+    max-width: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .mauu-header {
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+  
+  .mauu-footer {
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+  
+  .mauu-stats {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* Animations */
+@keyframes mauu-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.mauu-pulse {
+  animation: mauu-pulse 2s infinite;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--mauu-dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--mauu-primary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #00B8D4;
+}
